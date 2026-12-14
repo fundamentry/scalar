@@ -1,3 +1,9 @@
+## 4.3.0
+
+### 🚀 Features
+
+- add 'Surrogate' scalar ([44f75b9](https://github.com/fundamentry/scalar/commit/44f75b9))
+
 ## 4.2.0
 
 ### 🚀 Features
