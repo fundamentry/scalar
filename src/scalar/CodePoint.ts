@@ -1,4 +1,5 @@
 import { NumericScalar } from './NumericScalar.js';
+import { Surrogate } from './Surrogate.js';
 
 export class CodePoint extends NumericScalar<CodePoint> {
   protected override readonly kind = 'codePoint';
@@ -42,7 +43,7 @@ export class CodePoint extends NumericScalar<CodePoint> {
   }
 
   static isSurrogate(this: void, value: number): boolean {
-    return Number.isInteger(value) && value >= 0xd800 && value <= 0xdfff;
+    return Surrogate.isValid(value);
   }
 
   isAscii(): boolean {
