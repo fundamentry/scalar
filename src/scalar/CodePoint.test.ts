@@ -102,6 +102,28 @@ describe('CodePoint', () => {
     });
   });
 
+  describe('category', () => {
+    it.each([
+      ['L', 0x41],
+      ['L', 0x4e2d],
+      ['M', 0x301],
+      ['N', 0x37],
+      ['N', 0x2163],
+      ['P', 0x21],
+      ['P', 0x3001],
+      ['S', 0x2665],
+      ['S', 0x1f600],
+      ['Z', 0x20],
+      ['Z', 0x2028],
+      ['C', 0],
+      ['C', 0x200b],
+      ['C', 0xe000],
+      ['C', 0x10ffff],
+    ])("must return '%s' for %i", (expected, value) => {
+      expect(CodePoint.of(value).category()).toBe(expected);
+    });
+  });
+
   describe('notation', () => {
     it.each([
       [0, 'U+0000'],

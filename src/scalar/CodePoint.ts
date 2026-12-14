@@ -1,6 +1,10 @@
 import { NumericScalar } from './NumericScalar.js';
 import { Surrogate } from './Surrogate.js';
 
+export namespace CodePoint {
+  export type Category = 'L' | 'M' | 'N' | 'P' | 'S' | 'Z' | 'C';
+}
+
 export class CodePoint extends NumericScalar<CodePoint> {
   protected override readonly kind = 'codePoint';
 
@@ -48,6 +52,16 @@ export class CodePoint extends NumericScalar<CodePoint> {
 
   isAscii(): boolean {
     return this.value() <= 0x7f;
+  }
+
+  category(): CodePoint.Category {
+    const categories = ['L', 'M', 'N', 'P', 'S', 'Z'] as const;
+
+    return (
+      categories.find(category =>
+        new RegExp(`^\\p{${category}}$`, 'u').test(this.toString())
+      ) ?? 'C'
+    );
   }
 
   notation(): string {
