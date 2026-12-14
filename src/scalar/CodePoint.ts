@@ -1,24 +1,18 @@
 import { NumericScalar } from './NumericScalar.js';
 
-const isCodePointRange = (value: number): boolean =>
-  Number.isInteger(value) && value >= 0 && value <= 0x10ffff;
-
-const isSurrogate = (value: number): boolean =>
-  value >= 0xd800 && value <= 0xdfff;
-
-const codePointFromCharacter = (character: string): number => {
-  const codePoint = character.codePointAt(0);
-
-  if (codePoint === undefined || [...character].length !== 1)
-    throw new RangeError(
-      `Invalid character value: ${JSON.stringify(character)}`
-    );
-
-  return codePoint;
-};
-
 export class CodePoint extends NumericScalar<CodePoint> {
   protected override readonly kind = 'codePoint';
+
+  private static fromCharacter(this: void, character: string): number {
+    const codePoint = character.codePointAt(0);
+
+    if (codePoint === undefined || [...character].length !== 1)
+      throw new RangeError(
+        `Invalid character value: ${JSON.stringify(character)}`
+      );
+
+    return codePoint;
+  }
 
   static of(this: void, value: number): CodePoint;
 
@@ -26,12 +20,37 @@ export class CodePoint extends NumericScalar<CodePoint> {
 
   static of(this: void, value: number | string): CodePoint {
     const codePoint =
-      typeof value === 'string' ? codePointFromCharacter(value) : value;
+      typeof value === 'string' ? CodePoint.fromCharacter(value) : value;
 
-    if (!isCodePointRange(codePoint) || isSurrogate(codePoint))
+    if (!CodePoint.isValid(codePoint))
       throw new RangeError(`Invalid code point value: ${String(codePoint)}`);
 
     return new CodePoint(codePoint);
+  }
+
+  static split(this: void, text: string): CodePoint[] {
+    return Array.from(text, CodePoint.of);
+  }
+
+  static isValid(this: void, value: number): boolean {
+    return (
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 0x10ffff &&
+      !CodePoint.isSurrogate(value)
+    );
+  }
+
+  static isSurrogate(this: void, value: number): boolean {
+    return Number.isInteger(value) && value >= 0xd800 && value <= 0xdfff;
+  }
+
+  isAscii(): boolean {
+    return this.value() <= 0x7f;
+  }
+
+  notation(): string {
+    return `U+${this.value().toString(16).toUpperCase().padStart(4, '0')}`;
   }
 
   override toString(): string {

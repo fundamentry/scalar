@@ -44,6 +44,77 @@ describe('CodePoint', () => {
     });
   });
 
+  describe('split', () => {
+    it('must return an empty array for an empty string', () => {
+      expect(CodePoint.split('')).toEqual([]);
+    });
+
+    it('must return the code points in order', () => {
+      expect(
+        CodePoint.split('a\u{1f600}é').map(codePoint => codePoint.value())
+      ).toEqual([0x61, 0x1f600, 0x65, 0x301]);
+    });
+
+    it('must throw for a lone surrogate', () => {
+      expect(() => CodePoint.split('a\ud900z')).toThrow(
+        new RangeError(`Invalid code point value: ${String(0xd900)}`)
+      );
+    });
+  });
+
+  describe('isValid', () => {
+    it.each([...INVALID_VALUES, NaN, Infinity])(
+      "must return false for '%s'",
+      value => {
+        expect(CodePoint.isValid(value)).toBe(false);
+      }
+    );
+
+    it.each(VALID_VALUES)("must return true for '%s'", value => {
+      expect(CodePoint.isValid(value)).toBe(true);
+    });
+  });
+
+  describe('isSurrogate', () => {
+    it.each([0xd800, 0xdbff, 0xdc00, 0xdfff])(
+      "must return true for '%s'",
+      value => {
+        expect(CodePoint.isSurrogate(value)).toBe(true);
+      }
+    );
+
+    it.each([0xd7ff, 0xe000, 0x41, 0xd800 + 0.5, -0xd800])(
+      "must return false for '%s'",
+      value => {
+        expect(CodePoint.isSurrogate(value)).toBe(false);
+      }
+    );
+  });
+
+  describe('isAscii', () => {
+    it.each([
+      [true, 0],
+      [true, 0x7f],
+      [false, 0x80],
+      [false, 0x1f600],
+    ])("must return %s for '%i'", (expected, value) => {
+      expect(CodePoint.of(value).isAscii()).toBe(expected);
+    });
+  });
+
+  describe('notation', () => {
+    it.each([
+      [0, 'U+0000'],
+      [0x41, 'U+0041'],
+      [0x301, 'U+0301'],
+      [0x2665, 'U+2665'],
+      [0x1f600, 'U+1F600'],
+      [0x10ffff, 'U+10FFFF'],
+    ])("must format %i as '%s'", (value, expected) => {
+      expect(CodePoint.of(value).notation()).toBe(expected);
+    });
+  });
+
   describe('value', () => {
     it('must return the wrapped integer', () => {
       expect(CodePoint.of(0x41).value()).toBe(0x41);
