@@ -1,3 +1,9 @@
+## 4.2.0
+
+### 🚀 Features
+
+- add 'split', 'isValid', 'isSurrogate', 'isAscii' and 'notation' to 'CodePoint' ([71cc91b](https://github.com/fundamentry/scalar/commit/71cc91b))
+
 ## 4.1.0
 
 ### 🚀 Features
