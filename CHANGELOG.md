@@ -1,3 +1,13 @@
+## 4.4.1
+
+### 🩹 Fixes
+
+- pass '--prod' to 'pnpm audit' ([038fc11](https://github.com/fundamentry/scalar/commit/038fc11))
+
+### 🔥 Performance
+
+- compute the character once in 'CodePoint.category' ([bc7dc1d](https://github.com/fundamentry/scalar/commit/bc7dc1d))
+
 ## 4.4.0
 
 ### 🚀 Features
