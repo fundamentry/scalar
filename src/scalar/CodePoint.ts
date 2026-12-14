@@ -57,9 +57,11 @@ export class CodePoint extends NumericScalar<CodePoint> {
   category(): CodePoint.Category {
     const categories = ['L', 'M', 'N', 'P', 'S', 'Z'] as const;
 
+    const character = this.toString();
+
     return (
       categories.find(category =>
-        new RegExp(`^\\p{${category}}$`, 'u').test(this.toString())
+        new RegExp(`^\\p{${category}}$`, 'u').test(character)
       ) ?? 'C'
     );
   }
