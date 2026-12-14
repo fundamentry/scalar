@@ -1,3 +1,9 @@
+## 4.4.0
+
+### 🚀 Features
+
+- add 'category' to 'CodePoint' ([c6643a9](https://github.com/fundamentry/scalar/commit/c6643a9))
+
 ## 4.3.0
 
 ### 🚀 Features
