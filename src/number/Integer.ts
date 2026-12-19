@@ -1,11 +1,6 @@
-import { Discrete } from '@fundamentry/trait';
+import { IntegerScalar } from './IntegerScalar.js';
 
-import { NumericScalar } from './NumericScalar.js';
-
-export class Integer
-  extends NumericScalar<Integer>
-  implements Discrete<Integer>
-{
+export class Integer extends IntegerScalar<Integer> {
   protected override readonly kind = 'integer';
 
   static of(this: void, value: number): Integer {
@@ -15,23 +10,7 @@ export class Integer
     return new Integer(value);
   }
 
-  increment(): Integer {
-    return Integer.of(this.value() + 1);
-  }
-
-  decrement(): Integer {
-    return Integer.of(this.value() - 1);
-  }
-
-  [Discrete.successor](): Integer {
-    return this.increment();
-  }
-
-  [Discrete.predecessor](): Integer {
-    return this.decrement();
-  }
-
-  override toString(): string {
-    return String(this.value());
+  protected override with(value: number): Integer {
+    return Integer.of(value);
   }
 }
