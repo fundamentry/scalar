@@ -2,8 +2,23 @@ import { describe, expect, it } from 'vitest';
 
 import { Comparable, Equatable } from '@fundamentry/trait';
 
-import { Integer } from '#project/number';
-import { CodePoint } from '#project/unicode';
+import { Scalar } from './Scalar.js';
+
+class Sample extends Scalar<number, Sample> {
+  protected override readonly kind = 'sample';
+
+  static of(value: number): Sample {
+    return new Sample(value);
+  }
+
+  override compareTo(other: Sample): number {
+    return Math.sign(this.value() - other.value());
+  }
+
+  override toString(): string {
+    return `#${String(this.value())}`;
+  }
+}
 
 describe('Scalar', () => {
   describe('[Comparable.symbol]', () => {
@@ -12,7 +27,7 @@ describe('Scalar', () => {
       [0, 4, 4],
       [1, 4, 3],
     ])("must return '%i' for %i compared to %i", (expected, a, b) => {
-      expect(Integer.of(a)[Comparable.symbol](Integer.of(b))).toBe(expected);
+      expect(Sample.of(a)[Comparable.symbol](Sample.of(b))).toBe(expected);
     });
   });
 
@@ -21,17 +36,17 @@ describe('Scalar', () => {
       [true, 4, 4],
       [false, 3, 4],
     ])('must return %s for %i equated to %i', (expected, a, b) => {
-      expect(Integer.of(a)[Equatable.symbol](Integer.of(b))).toBe(expected);
+      expect(Sample.of(a)[Equatable.symbol](Sample.of(b))).toBe(expected);
     });
 
     it('must be recognised by Equatable.equals', () => {
-      expect(Equatable.equals(Integer.of(4), Integer.of(4))).toBe(true);
+      expect(Equatable.equals(Sample.of(4), Sample.of(4))).toBe(true);
     });
   });
 
   describe('[Symbol.toPrimitive]', () => {
     it('must coerce to the string representation', () => {
-      expect(String(CodePoint.of('a'))).toBe('a');
+      expect(String(Sample.of(7))).toBe('#7');
     });
   });
 });

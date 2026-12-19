@@ -30,6 +30,27 @@
         "name": "scalar",
         "patterns": [
           "src/scalar/**"
+        ],
+        "publicFiles": [
+          "src/scalar/index.ts"
+        ]
+      },
+      {
+        "name": "number",
+        "patterns": [
+          "src/number/**"
+        ],
+        "publicFiles": [
+          "src/number/index.ts"
+        ]
+      },
+      {
+        "name": "unicode",
+        "patterns": [
+          "src/unicode/**"
+        ],
+        "publicFiles": [
+          "src/unicode/index.ts"
         ]
       }
     ],
@@ -37,6 +58,18 @@
       {
         "from": "scalar",
         "allow": []
+      },
+      {
+        "from": "number",
+        "allow": [
+          "scalar"
+        ]
+      },
+      {
+        "from": "unicode",
+        "allow": [
+          "number"
+        ]
       }
     ]
   },
