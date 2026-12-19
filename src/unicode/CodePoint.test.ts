@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import { Discrete } from '@fundamentry/trait';
 
 import { CodePoint } from './CodePoint.js';
 
@@ -163,6 +165,55 @@ describe('CodePoint', () => {
       [false, 1, 2],
     ])('must return %s for %i.equals(%i)', (expected, a, b) => {
       expect(CodePoint.of(a).equals(CodePoint.of(b))).toBe(expected);
+    });
+  });
+
+  describe('increment', () => {
+    it('must increment to the next code point', () => {
+      expect(CodePoint.of(0x41).increment().value()).toBe(0x42);
+    });
+
+    it('must throw into the surrogate block', () => {
+      expect(() => CodePoint.of(0xd7ff).increment()).toThrow(
+        new RangeError(`Invalid code point value: ${String(0xd800)}`)
+      );
+    });
+
+    it('must throw past U+10FFFF', () => {
+      expect(() => CodePoint.of(0x10ffff).increment()).toThrow(
+        new RangeError(`Invalid code point value: ${String(0x110000)}`)
+      );
+    });
+  });
+
+  describe('decrement', () => {
+    it('must decrement to the previous code point', () => {
+      expect(CodePoint.of(0x42).decrement().value()).toBe(0x41);
+    });
+
+    it('must throw into the surrogate block', () => {
+      expect(() => CodePoint.of(0xe000).decrement()).toThrow(
+        new RangeError(`Invalid code point value: ${String(0xdfff)}`)
+      );
+    });
+
+    it('must throw below U+0000', () => {
+      expect(() => CodePoint.of(0).decrement()).toThrow(
+        new RangeError('Invalid code point value: -1')
+      );
+    });
+  });
+
+  describe('Discrete', () => {
+    it('must satisfy the trait', () => {
+      expectTypeOf<CodePoint>().toExtend<Discrete<CodePoint>>();
+    });
+
+    it('must step like increment and decrement', () => {
+      const codePoint = CodePoint.of(0x41);
+
+      expect(codePoint[Discrete.successor]().value()).toBe(0x42);
+      expect(codePoint[Discrete.predecessor]().value()).toBe(0x40);
     });
   });
 

@@ -99,6 +99,28 @@ describe('Surrogate', () => {
     });
   });
 
+  describe('increment and decrement', () => {
+    it('must step within the surrogate block', () => {
+      expect(Surrogate.of(0xdbff).increment().value()).toBe(0xdc00);
+      expect(Surrogate.of(0xdc00).decrement().value()).toBe(0xdbff);
+    });
+
+    it('must throw past the block', () => {
+      expect(() => Surrogate.of(0xdfff).increment()).toThrow(
+        new RangeError(`Invalid surrogate value: ${String(0xe000)}`)
+      );
+      expect(() => Surrogate.of(0xd800).decrement()).toThrow(
+        new RangeError(`Invalid surrogate value: ${String(0xd7ff)}`)
+      );
+    });
+  });
+
+  describe('category', () => {
+    it("must return 'C'", () => {
+      expect(Surrogate.of(0xd800).category()).toBe('C');
+    });
+  });
+
   describe('toString', () => {
     it('must return the lone code unit', () => {
       const text = Surrogate.of(0xd900).toString();

@@ -1,24 +1,12 @@
-import { NumericScalar } from '#project/number';
-
+import { CharacterScalar } from './CharacterScalar.js';
 import { Surrogate } from './Surrogate.js';
 
 export namespace CodePoint {
-  export type Category = 'L' | 'M' | 'N' | 'P' | 'S' | 'Z' | 'C';
+  export type Category = CharacterScalar.Category;
 }
 
-export class CodePoint extends NumericScalar<CodePoint> {
+export class CodePoint extends CharacterScalar<CodePoint> {
   protected override readonly kind = 'codePoint';
-
-  private static fromCharacter(this: void, character: string): number {
-    const codePoint = character.codePointAt(0);
-
-    if (codePoint === undefined || [...character].length !== 1)
-      throw new RangeError(
-        `Invalid character value: ${JSON.stringify(character)}`
-      );
-
-    return codePoint;
-  }
 
   static of(this: void, value: number): CodePoint;
 
@@ -51,27 +39,7 @@ export class CodePoint extends NumericScalar<CodePoint> {
     return Surrogate.isValid(value);
   }
 
-  isAscii(): boolean {
-    return this.value() <= 0x7f;
-  }
-
-  category(): CodePoint.Category {
-    const categories = ['L', 'M', 'N', 'P', 'S', 'Z'] as const;
-
-    const character = this.toString();
-
-    return (
-      categories.find(category =>
-        new RegExp(`^\\p{${category}}$`, 'u').test(character)
-      ) ?? 'C'
-    );
-  }
-
-  notation(): string {
-    return `U+${this.value().toString(16).toUpperCase().padStart(4, '0')}`;
-  }
-
-  override toString(): string {
-    return String.fromCodePoint(this.value());
+  protected override with(value: number): CodePoint {
+    return CodePoint.of(value);
   }
 }

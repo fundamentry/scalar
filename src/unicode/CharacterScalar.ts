@@ -1,0 +1,44 @@
+import { IntegerScalar } from '#project/number';
+
+export namespace CharacterScalar {
+  export type Category = 'L' | 'M' | 'N' | 'P' | 'S' | 'Z' | 'C';
+}
+
+export abstract class CharacterScalar<
+  S extends CharacterScalar<S>,
+> extends IntegerScalar<S> {
+  protected static fromCharacter(this: void, character: string): number {
+    const codePoint = character.codePointAt(0);
+
+    if (codePoint === undefined || [...character].length !== 1)
+      throw new RangeError(
+        `Invalid character value: ${JSON.stringify(character)}`
+      );
+
+    return codePoint;
+  }
+
+  isAscii(): boolean {
+    return this.value() <= 0x7f;
+  }
+
+  category(): CharacterScalar.Category {
+    const categories = ['L', 'M', 'N', 'P', 'S', 'Z'] as const;
+
+    const character = this.toString();
+
+    return (
+      categories.find(category =>
+        new RegExp(`^\\p{${category}}$`, 'u').test(character)
+      ) ?? 'C'
+    );
+  }
+
+  notation(): string {
+    return `U+${this.value().toString(16).toUpperCase().padStart(4, '0')}`;
+  }
+
+  override toString(): string {
+    return String.fromCodePoint(this.value());
+  }
+}

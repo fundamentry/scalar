@@ -64,7 +64,7 @@
     },
     {
       "files": [
-        "src/unicode/CodePoint.ts"
+        "src/unicode/CharacterScalar.ts"
       ],
       "rules": {
         "@typescript-eslint/no-misused-spread": [

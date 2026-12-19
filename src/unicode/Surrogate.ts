@@ -1,6 +1,6 @@
-import { NumericScalar } from '#project/number';
+import { CharacterScalar } from './CharacterScalar.js';
 
-export class Surrogate extends NumericScalar<Surrogate> {
+export class Surrogate extends CharacterScalar<Surrogate> {
   protected override readonly kind = 'surrogate';
 
   static of(this: void, value: number): Surrogate {
@@ -28,11 +28,7 @@ export class Surrogate extends NumericScalar<Surrogate> {
     return !this.isHigh();
   }
 
-  notation(): string {
-    return `U+${this.value().toString(16).toUpperCase()}`;
-  }
-
-  override toString(): string {
-    return String.fromCharCode(this.value());
+  protected override with(value: number): Surrogate {
+    return Surrogate.of(value);
   }
 }
