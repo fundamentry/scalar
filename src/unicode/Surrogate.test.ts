@@ -43,6 +43,14 @@ describe('Surrogate', () => {
     });
   });
 
+  describe('join', () => {
+    it('must join a high and a low surrogate into a pair', () => {
+      expect(Surrogate.join([Surrogate.of(0xd83d), Surrogate.of(0xde00)])).toBe(
+        '\u{1f600}'
+      );
+    });
+  });
+
   describe('isValid', () => {
     it.each([...INVALID_VALUES, NaN, Infinity])(
       "must return false for '%s'",

@@ -68,6 +68,19 @@ describe('CodePoint', () => {
     });
   });
 
+  describe('join', () => {
+    it('must return an empty string for no code points', () => {
+      expect(CodePoint.join([])).toBe('');
+    });
+
+    it.each(['a\u{1f600}e\u0301', 'a\ud900z'])(
+      "must round-trip '%s' through split",
+      text => {
+        expect(CodePoint.join(CodePoint.split(text))).toBe(text);
+      }
+    );
+  });
+
   describe('isValid', () => {
     it.each([...INVALID_VALUES, NaN, Infinity])(
       "must return false for '%s'",

@@ -62,6 +62,16 @@ describe('UnicodeScalarValue', () => {
     });
   });
 
+  describe('join', () => {
+    it('must round-trip through split', () => {
+      const text = 'a\u{1f600}e\u0301';
+
+      expect(UnicodeScalarValue.join(UnicodeScalarValue.split(text))).toBe(
+        text
+      );
+    });
+  });
+
   describe('isValid', () => {
     it.each([...INVALID_VALUES, NaN, Infinity])(
       "must return false for '%s'",

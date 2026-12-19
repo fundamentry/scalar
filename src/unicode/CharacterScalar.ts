@@ -18,6 +18,13 @@ export abstract class CharacterScalar<
     return codePoint;
   }
 
+  static join<S extends CharacterScalar<S>>(
+    this: void,
+    characters: readonly S[]
+  ): string {
+    return characters.map(character => character.toString()).join('');
+  }
+
   isAscii(): boolean {
     return this.value() <= 0x7f;
   }
