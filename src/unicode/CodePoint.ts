@@ -1,5 +1,6 @@
 import { CharacterScalar } from './CharacterScalar.js';
 import { Surrogate } from './Surrogate.js';
+import { UnicodeScalarValue } from './UnicodeScalarValue.js';
 
 export namespace CodePoint {
   export type Category = CharacterScalar.Category;
@@ -27,16 +28,19 @@ export class CodePoint extends CharacterScalar<CodePoint> {
   }
 
   static isValid(this: void, value: number): boolean {
-    return (
-      Number.isInteger(value) &&
-      value >= 0 &&
-      value <= 0x10ffff &&
-      !CodePoint.isSurrogate(value)
-    );
+    return Number.isInteger(value) && value >= 0 && value <= 0x10ffff;
   }
 
   static isSurrogate(this: void, value: number): boolean {
     return Surrogate.isValid(value);
+  }
+
+  isSurrogate(): boolean {
+    return Surrogate.isValid(this.value());
+  }
+
+  isUnicodeScalarValue(): boolean {
+    return UnicodeScalarValue.isValid(this.value());
   }
 
   protected override with(value: number): CodePoint {

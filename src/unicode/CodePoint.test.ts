@@ -4,9 +4,9 @@ import { Discrete } from '@fundamentry/trait';
 
 import { CodePoint } from './CodePoint.js';
 
-const INVALID_VALUES = [1.5, -1, 0x10ffff + 1, 0xd800, 0xdfff];
+const INVALID_VALUES = [1.5, -1, 0x10ffff + 1];
 
-const VALID_VALUES = [0, 0x41, 0x10ffff];
+const VALID_VALUES = [0, 0x41, 0xd800, 0xdfff, 0x10ffff];
 
 describe('CodePoint', () => {
   describe('of', () => {
@@ -31,10 +31,8 @@ describe('CodePoint', () => {
         );
       });
 
-      it('must throw for a lone surrogate', () => {
-        expect(() => CodePoint.of('\ud800')).toThrow(
-          new RangeError(`Invalid code point value: ${String(0xd800)}`)
-        );
+      it('must accept a lone surrogate', () => {
+        expect(CodePoint.of('\ud800').value()).toBe(0xd800);
       });
 
       it.each([
@@ -57,10 +55,16 @@ describe('CodePoint', () => {
       ).toEqual([0x61, 0x1f600, 0x65, 0x301]);
     });
 
-    it('must throw for a lone surrogate', () => {
-      expect(() => CodePoint.split('a\ud900z')).toThrow(
-        new RangeError(`Invalid code point value: ${String(0xd900)}`)
-      );
+    it('must keep lone surrogates', () => {
+      expect(
+        CodePoint.split('a\ud900z').map(codePoint => codePoint.value())
+      ).toEqual([0x61, 0xd900, 0x7a]);
+    });
+
+    it('must keep a reversed pair as two surrogates', () => {
+      expect(
+        CodePoint.split('\ude00\ud83d').map(codePoint => codePoint.value())
+      ).toEqual([0xde00, 0xd83d]);
     });
   });
 
@@ -93,6 +97,30 @@ describe('CodePoint', () => {
     );
   });
 
+  describe('isSurrogate (instance)', () => {
+    it.each([
+      [false, 0xd7ff],
+      [true, 0xd800],
+      [true, 0xdfff],
+      [false, 0xe000],
+    ])("must return %s for '%i'", (expected, value) => {
+      expect(CodePoint.of(value).isSurrogate()).toBe(expected);
+    });
+  });
+
+  describe('isUnicodeScalarValue', () => {
+    it.each([
+      [true, 0],
+      [true, 0xd7ff],
+      [false, 0xd800],
+      [false, 0xdfff],
+      [true, 0xe000],
+      [true, 0x10ffff],
+    ])("must return %s for '%i'", (expected, value) => {
+      expect(CodePoint.of(value).isUnicodeScalarValue()).toBe(expected);
+    });
+  });
+
   describe('isAscii', () => {
     it.each([
       [true, 0],
@@ -119,6 +147,7 @@ describe('CodePoint', () => {
       ['Z', 0x2028],
       ['C', 0],
       ['C', 0x200b],
+      ['C', 0xd800],
       ['C', 0xe000],
       ['C', 0x10ffff],
     ])("must return '%s' for %i", (expected, value) => {
@@ -132,6 +161,7 @@ describe('CodePoint', () => {
       [0x41, 'U+0041'],
       [0x301, 'U+0301'],
       [0x2665, 'U+2665'],
+      [0xd800, 'U+D800'],
       [0x1f600, 'U+1F600'],
       [0x10ffff, 'U+10FFFF'],
     ])("must format %i as '%s'", (value, expected) => {
@@ -169,14 +199,12 @@ describe('CodePoint', () => {
   });
 
   describe('increment', () => {
-    it('must increment to the next code point', () => {
-      expect(CodePoint.of(0x41).increment().value()).toBe(0x42);
-    });
-
-    it('must throw into the surrogate block', () => {
-      expect(() => CodePoint.of(0xd7ff).increment()).toThrow(
-        new RangeError(`Invalid code point value: ${String(0xd800)}`)
-      );
+    it.each([
+      [0x41, 0x42],
+      [0xd7ff, 0xd800],
+      [0xdfff, 0xe000],
+    ])('must increment %i to %i', (value, expected) => {
+      expect(CodePoint.of(value).increment().value()).toBe(expected);
     });
 
     it('must throw past U+10FFFF', () => {
@@ -187,14 +215,12 @@ describe('CodePoint', () => {
   });
 
   describe('decrement', () => {
-    it('must decrement to the previous code point', () => {
-      expect(CodePoint.of(0x42).decrement().value()).toBe(0x41);
-    });
-
-    it('must throw into the surrogate block', () => {
-      expect(() => CodePoint.of(0xe000).decrement()).toThrow(
-        new RangeError(`Invalid code point value: ${String(0xdfff)}`)
-      );
+    it.each([
+      [0x42, 0x41],
+      [0xe000, 0xdfff],
+      [0xd800, 0xd7ff],
+    ])('must decrement %i to %i', (value, expected) => {
+      expect(CodePoint.of(value).decrement().value()).toBe(expected);
     });
 
     it('must throw below U+0000', () => {
@@ -221,6 +247,7 @@ describe('CodePoint', () => {
     it.each([
       [0x41, 'A'],
       [0x1f600, '😀'],
+      [0xd900, '\ud900'],
     ])("must stringify %i as '%s'", (value, expected) => {
       expect(CodePoint.of(value).toString()).toBe(expected);
     });
