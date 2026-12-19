@@ -1,4 +1,4 @@
-import { Scalar } from './Scalar.js';
+import { Scalar } from '#project/scalar';
 
 export abstract class NumericScalar<S extends NumericScalar<S>> extends Scalar<
   number,

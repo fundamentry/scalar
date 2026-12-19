@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Comparable, Equatable } from '@fundamentry/trait';
 
-import { CodePoint } from './CodePoint.js';
-import { Integer } from './Integer.js';
+import { Integer } from '#project/number';
+import { CodePoint } from '#project/unicode';
 
 describe('Scalar', () => {
   describe('[Comparable.symbol]', () => {

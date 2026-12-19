@@ -1,4 +1,5 @@
-import { NumericScalar } from './NumericScalar.js';
+import { NumericScalar } from '#project/number';
+
 import { Surrogate } from './Surrogate.js';
 
 export namespace CodePoint {

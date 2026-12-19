@@ -1,4 +1,4 @@
-import { NumericScalar } from './NumericScalar.js';
+import { NumericScalar } from '#project/number';
 
 export class Surrogate extends NumericScalar<Surrogate> {
   protected override readonly kind = 'surrogate';
