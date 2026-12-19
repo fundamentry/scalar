@@ -1,3 +1,18 @@
+# 5.0.0
+
+### 🚀 Features
+
+- add 'NonNegativeInteger' scalar ([7dbd4dc](https://github.com/fundamentry/scalar/commit/7dbd4dc))
+- add 'PositiveInteger' scalar ([63c3ae5](https://github.com/fundamentry/scalar/commit/63c3ae5))
+- make 'CodePoint' and 'Surrogate' discrete ([24b0cb9](https://github.com/fundamentry/scalar/commit/24b0cb9))
+- add 'UnicodeScalarValue' scalar ([c1fe1f2](https://github.com/fundamentry/scalar/commit/c1fe1f2))
+- ⚠️  allow surrogates in 'CodePoint' ([206a35e](https://github.com/fundamentry/scalar/commit/206a35e))
+- add 'join' to the code point scalars ([231d9a0](https://github.com/fundamentry/scalar/commit/231d9a0))
+
+### ⚠️  Breaking Changes
+
+- allow surrogates in 'CodePoint'  ([206a35e](https://github.com/fundamentry/scalar/commit/206a35e))
+
 ## 4.4.1
 
 ### 🩹 Fixes
