@@ -24,7 +24,7 @@ export class CodePoint extends CharacterScalar<CodePoint> {
   }
 
   static split(this: void, text: string): CodePoint[] {
-    return Array.from(text, CodePoint.of);
+    return CodePoint.codePoints(text).map(value => CodePoint.of(value));
   }
 
   static isValid(this: void, value: number): boolean {

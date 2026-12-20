@@ -21,7 +21,9 @@ export class UnicodeScalarValue extends CharacterScalar<UnicodeScalarValue> {
   }
 
   static split(this: void, text: string): UnicodeScalarValue[] {
-    return Array.from(text, UnicodeScalarValue.of);
+    return UnicodeScalarValue.codePoints(text).map(value =>
+      UnicodeScalarValue.of(value)
+    );
   }
 
   static isValid(this: void, value: number): boolean {

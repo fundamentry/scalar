@@ -23,13 +23,16 @@ describe('CodePoint', () => {
     });
 
     describe('given a character', () => {
-      it.each(['', 'ab', 'é', '👨‍👩‍👧‍👦'])("must throw for '%s'", character => {
-        expect(() => CodePoint.of(character)).toThrow(
-          new RangeError(
-            `Invalid character value: ${JSON.stringify(character)}`
-          )
-        );
-      });
+      it.each(['', 'ab', 'é', '👨‍👩‍👧‍👦', '\ud800a', 'a\ud800', '😀a'])(
+        "must throw for '%s'",
+        character => {
+          expect(() => CodePoint.of(character)).toThrow(
+            new RangeError(
+              `Invalid character value: ${JSON.stringify(character)}`
+            )
+          );
+        }
+      );
 
       it('must accept a lone surrogate', () => {
         expect(CodePoint.of('\ud800').value()).toBe(0xd800);

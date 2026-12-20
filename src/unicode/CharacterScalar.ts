@@ -10,7 +10,10 @@ export abstract class CharacterScalar<
   protected static fromCharacter(this: void, character: string): number {
     const codePoint = character.codePointAt(0);
 
-    if (codePoint === undefined || [...character].length !== 1)
+    if (
+      codePoint === undefined ||
+      character.length !== (codePoint > 0xffff ? 2 : 1)
+    )
       throw new RangeError(
         `Invalid character value: ${JSON.stringify(character)}`
       );
@@ -18,11 +21,18 @@ export abstract class CharacterScalar<
     return codePoint;
   }
 
+  protected static codePoints(this: void, text: string): number[] {
+    return [...text].map(character => CharacterScalar.fromCharacter(character));
+  }
+
   static join<S extends CharacterScalar<S>>(
     this: void,
     characters: readonly S[]
   ): string {
-    return characters.map(character => character.toString()).join('');
+    return characters.reduce(
+      (text, character) => text + character.toString(),
+      ''
+    );
   }
 
   isAscii(): boolean {
