@@ -1,3 +1,9 @@
+## 5.0.1
+
+### 🩹 Fixes
+
+- speed up 'split', 'join' and character parsing ([e0f05cf](https://github.com/fundamentry/scalar/commit/e0f05cf))
+
 # 5.0.0
 
 ### 🚀 Features
